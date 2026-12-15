@@ -33,7 +33,7 @@ Supervisord is the process manager (PID 1 via `CMD ["/usr/bin/supervisord", "-n"
 
 ## Build and Release Flow
 
-1. CI matrix builds one image per PHP version (7.1–8.5) and architecture, `fail-fast: false`.
+1. CI matrix builds one image per PHP version (7.1–8.6) and architecture, `fail-fast: false`.
    amd64 builds on `ubuntu-latest`, arm64 natively on `ubuntu-24.04-arm` (no QEMU).
    Arch-specific downloads (Mailpit) branch on BuildKit's `TARGETARCH`.
 2. Each image is loaded locally and tested per variant: default, `ENABLE_VARNISH=true`,

@@ -51,7 +51,7 @@ docker run -it --rm magento2-base-image:8.4 bash -c './start-services && bash'
 CI builds all PHP versions as a matrix (fail-fast off), so each version's image
 builds and tests in parallel on separate runners. Locally, build/test one PHP
 version at a time for a fast feedback loop; only sweep the full matrix
-(7.1–8.5) before a release or when a change touches version-conditional logic
+(7.1–8.6) before a release or when a change touches version-conditional logic
 in the `Dockerfile`.
 
 ## Coverage Expectations
@@ -62,6 +62,6 @@ plugins, Composer, Node/nvm, Magerun, and Varnish when enabled.
 
 ## PHP Version Matrix
 
-`7.1`, `7.2`, `7.3`, `7.4`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`. Several parts of the
+`7.1`, `7.2`, `7.3`, `7.4`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`, `8.6`. Several parts of the
 `Dockerfile` branch on version (opcache packaging, Magerun phar URL) — test the
-edge versions (7.1, 7.4, 8.5) when touching that logic.
+edge versions (7.1, 7.4, 8.6) when touching that logic.
