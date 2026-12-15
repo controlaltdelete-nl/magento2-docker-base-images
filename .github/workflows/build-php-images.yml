@@ -93,6 +93,28 @@ jobs:
           "$LOCAL_TAG" \
           bash -c './start-services && /tests/run-tests.sh'
 
+    - name: Test that an empty MySQL datadir fails loudly
+      run: |
+        set +e
+        output=$(docker run --rm --tmpfs /var/lib/mysql "$LOCAL_TAG" ./start-services 2>&1)
+        status=$?
+        set -e
+        echo "$output"
+        if [ "$status" -eq 0 ]; then
+          echo "start-services succeeded on an empty datadir, expected a failure"
+          exit 1
+        fi
+        echo "$output" | grep -q "MySQL datadir /var/lib/mysql is empty"
+
+    - name: Test ALLOW_EMPTY_DATADIR initializes an empty MySQL datadir
+      run: |
+        docker run -v ${{ github.workspace }}/tests:/tests \
+          --tmpfs /var/lib/mysql \
+          -e ALLOW_EMPTY_DATADIR=true \
+          -e PHP_VERSION=${{ matrix.cfg.PHP_VERSION }} \
+          "$LOCAL_TAG" \
+          bash -c './start-services && /tests/run-tests.sh'
+
     # Step 3: Push this architecture by digest (untagged); the merge job tags it
     - name: Login to ghcr.io
       if: github.ref == 'refs/heads/main'
