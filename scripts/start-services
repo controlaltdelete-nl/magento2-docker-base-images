@@ -10,9 +10,17 @@ set -e
 #  mount /var/lib/mysql
 #fi
 
-# Initialize MySQL data directory if empty
+# An empty datadir means a bind mount or tmpfs is hiding the database baked into the image.
+# Refuse to boot an empty MySQL unless the caller explicitly asks for it.
 if [ ! -d "/var/lib/mysql/mysql" ]; then
-  echo "Initializing MySQL data directory..."
+  if [ "$ALLOW_EMPTY_DATADIR" != "true" ]; then
+    echo "ERROR: MySQL datadir /var/lib/mysql is empty, the database baked into the image is not visible." >&2
+    echo "This usually means an empty host directory or tmpfs is mounted on /var/lib/mysql." >&2
+    echo "Mount a named volume so Docker seeds it from the image, or remove the mount." >&2
+    echo "Set ALLOW_EMPTY_DATADIR=true to initialize an empty MySQL instead." >&2
+    exit 1
+  fi
+  echo "Initializing empty MySQL data directory (ALLOW_EMPTY_DATADIR=true)..."
   mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
 fi
 

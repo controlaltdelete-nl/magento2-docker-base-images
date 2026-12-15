@@ -101,6 +101,7 @@ front-controller (`try_files` to `index.php`, fastcgi to PHP-FPM on `127.0.0.1:9
 | `ENABLE_VARNISH` | unset | When `true`, Varnish takes `:80` and nginx moves to `:8080` behind it |
 | `ENABLE_MAILPIT` | unset | When `true`, starts Mailpit (SMTP catcher) and routes PHP `mail()` through it |
 | `ENABLE_CORS` | unset | When `true`, nginx sends wide-open CORS headers and answers `OPTIONS` preflights with `204` |
+| `ALLOW_EMPTY_DATADIR` | unset | When `true`, `start-services` initializes an empty `/var/lib/mysql` instead of exiting (see [Persisting MySQL data](#persisting-mysql-data)) |
 
 PHP-FPM runs an `ondemand` pool with a low `pm.max_children` so the image stays within
 memory limits in CI (preventing OOM). Raise or lower it with `PHP_FPM_MAX_CHILDREN`.
@@ -142,6 +143,19 @@ the nginx port-switch when `ENABLE_VARNISH=true`.
 |----------|------|----------|
 | `magento` | `magento` | `password` |
 | `magento-test` | `magento-test` | `password` |
+
+### Persisting MySQL data
+
+The databases live in `/var/lib/mysql` inside the image. To persist them, mount a named
+volume (`-v mysql-data:/var/lib/mysql`): Docker seeds it from the image on first mount.
+A bind mount of an empty host directory, or a tmpfs, hides that data, so `start-services`
+exits with an error instead of booting an empty MySQL. Set `ALLOW_EMPTY_DATADIR=true` to
+initialize a fresh datadir in that case; `start-services` then recreates the databases
+and users above. Pipelines that put `/var/lib/mysql` on a tmpfs for speed need this flag:
+
+```bash
+docker run --tmpfs /var/lib/mysql -e ALLOW_EMPTY_DATADIR=true <image> bash -c './start-services && ...'
+```
 
 ## Switching Node.js Versions
 
