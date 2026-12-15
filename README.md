@@ -12,6 +12,7 @@ docker pull ghcr.io/controlaltdelete-nl/magento2-docker-base-images/magento2-bas
 
 | PHP Version | Tags |
 |-------------|------|
+| 8.6 | `8.6`, `php86-fpm` |
 | 8.5 | `8.5`, `php85-fpm` |
 | 8.4 | `8.4`, `php84-fpm` |
 | 8.3 | `8.3`, `php83-fpm` |
